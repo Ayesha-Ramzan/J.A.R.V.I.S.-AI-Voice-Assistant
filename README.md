@@ -36,23 +36,23 @@ optional dependency is missing — the assistant reports what's unavailable inst
 ### 🛠️ System Control
 | Capability | What it can do |
 |------------|----------------|
-| 📱 WhatsApp | Send messages (fully automated with `pywhatkit`, or pre-filled & safe by default) |
-| 📧 Mail | Read & send email (IMAP / SMTP) |
-| 🎵 Media | Play/pause, volume, brightness, precise levels on Windows (`pycaw`) |
-| 🗂️ Files | Open, search & manage files |
-| 🖥️ Apps | Launch and control applications |
-| 📋 Clipboard | Read & write the clipboard |
-| 🌦️ Weather | Live weather updates |
-| ⏰ Scheduler | Reminders & scheduled tasks (APScheduler) |
-| 🌙 DND | Do-not-disturb mode with persistent local state |
-| 🔒 Auth | Owner-only access via password hash **and** voice passphrase |
+|  WhatsApp | Send messages (fully automated with `pywhatkit`, or pre-filled & safe by default) |
+|  Mail | Read & send email (IMAP / SMTP) |
+|  Media | Play/pause, volume, brightness, precise levels on Windows (`pycaw`) |
+|  Files | Open, search & manage files |
+|  Apps | Launch and control applications |
+|  Clipboard | Read & write the clipboard |
+|  Weather | Live weather updates |
+|  Scheduler | Reminders & scheduled tasks (APScheduler) |
+|  DND | Do-not-disturb mode with persistent local state |
+|  Auth | Owner-only access via password hash **and** voice passphrase |
 
-### 🎨 Frontend
+### Frontend
 - Futuristic HUD-style UI (Orbitron + Inter, Lucide icons)
 - Volume/brightness overlay HUD, top-bar status, owner mode
 - WebSocket-based live streaming to the FastAPI backend
 
-## 🏗️ Architecture
+##  Architecture
 
 ```
 ┌─────────────────┐   WebSocket / REST   ┌──────────────────────┐
