@@ -1,0 +1,44 @@
+# ============================================================================
+# CORE — required
+# ============================================================================
+fastapi>=0.100.0
+uvicorn>=0.22.0
+pymongo>=4.3.3
+dateparser>=1.1.8
+apscheduler>=3.10.1
+python-multipart>=0.0.6
+requests>=2.31.0
+python-dotenv>=1.0.0
+websockets>=11.0
+
+# ============================================================================
+# LLM PROVIDERS — at least one key must be configured in .env
+# ============================================================================
+anthropic>=0.69.0
+
+# ============================================================================
+# OPTIONAL — every feature below degrades gracefully without its package.
+# JARVIS reports what is missing rather than failing, so install only what
+# you actually want.
+# ============================================================================
+
+# Screenshot downscaling for "what's on my screen?". Without it screenshots
+# are sent at full resolution, which costs far more vision tokens.
+Pillow>=10.0.0
+
+# WhatsApp fully-automated send. Without it, messages are opened pre-filled
+# in WhatsApp and you press Enter — which is the safer default anyway.
+pywhatkit>=5.4
+
+# Local wake word ("hey Jarvis") that works when the browser tab is not
+# focused. Without these the browser's own wake word handles it.
+#   pip install openwakeword sounddevice numpy
+# openwakeword
+# sounddevice
+# numpy
+
+# Exact volume levels on Windows. Volume up/down/mute work without it via
+# media-key injection; only setting a precise percentage needs this.
+#   pip install pycaw comtypes
+# pycaw
+# comtypes

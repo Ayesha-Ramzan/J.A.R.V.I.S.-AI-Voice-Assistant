@@ -1,0 +1,50 @@
+# ---------- Environment & secrets (NEVER push these) ----------
+.env
+.env.*
+!.env.example
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- Local data / runtime state ----------
+backend/contacts.json
+backend/.jarvis_dnd.json
+*.log
+*.sqlite
+*.db
+
+# ---------- Node ----------
+node_modules/
+npm-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ---------- Editors / OS ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Misc artifacts ----------
+*.tmp
+*.bak
+*.orig
+*.rej
+.cache/
+.ipynb_checkpoints/

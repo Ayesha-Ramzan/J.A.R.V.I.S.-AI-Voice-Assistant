@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JARVIS - AI Assistant</title>
+  <!-- Google Fonts: Inter & Orbitron -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-owner">
+  <div class="app-container">
+
+    <!-- ================================================================= -->
+    <!-- VOLUME / BRIGHTNESS HUD                                            -->
+    <!-- ================================================================= -->
+    <div id="level-hud" class="level-hud hidden">
+      <i data-lucide="volume-2" id="level-hud-icon"></i>
+      <div class="level-hud-track">
+        <div class="level-hud-fill" id="level-hud-fill"></div>
+      </div>
+      <span class="level-hud-value" id="level-hud-value">--</span>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TOP BAR                                                            -->
+    <!-- ================================================================= -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="status-dot online"></div>
+        <span class="brand-name">JARVIS</span>
+      </div>
+
+      <!-- Live system status strip -->
+      <div class="status-strip" id="status-strip">
+        <span class="status-chip" id="chip-battery" title="Battery">
+          <i data-lucide="battery"></i><span>--</span>
+        </span>
+        <span class="status-chip" id="chip-wifi" title="Wi-Fi">
+          <i data-lucide="wifi"></i><span>--</span>
+        </span>
+        <span class="status-chip" id="chip-bluetooth" title="Bluetooth">
+          <i data-lucide="bluetooth"></i><span>--</span>
+        </span>
+      </div>
+
+      <div class="top-actions">
+        <span id="offline-badge" class="offline-badge hidden" title="No internet — system commands still work">
+          <i data-lucide="wifi-off"></i><span>Offline</span>
+        </span>
+        <button id="dnd-btn" class="icon-btn" title="Do not disturb — pause wake word for an hour">
+          <i data-lucide="bell-off"></i>
+        </button>
+        <button id="voice-toggle-btn" class="icon-btn active" title="Toggle Voice Output (TTS)">
+          <i data-lucide="volume-2"></i>
+        </button>
+        <button id="capabilities-toggle" class="icon-btn active" title="Toggle Capabilities Panel">
+          <i data-lucide="layout-list"></i>
+        </button>
+        <button id="chat-panel-toggle" class="icon-btn active" title="Toggle Chat Panel">
+          <i data-lucide="panel-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- WORKSPACE: capabilities | avatar | chat                            -->
+    <!-- ================================================================= -->
+    <main class="workspace" id="workspace">
+
+      <!-- ---------- LEFT: CAPABILITIES PANEL ---------- -->
+      <aside class="capabilities-panel" id="capabilities-panel">
+        <div class="panel-head">
+          <h3><i data-lucide="sparkles"></i> What I can do</h3>
+          <span class="cap-count" id="cap-count"></span>
+        </div>
+        <div class="cap-scroll" id="cap-groups">
+          <p class="cap-loading">Loading capabilities…</p>
+        </div>
+      </aside>
+
+      <!-- ---------- CENTER: JARVIS AVATAR ---------- -->
+      <section class="stage">
+        <div class="particle-orb-container">
+          <div class="outer-glow-ring"></div>
+          <div class="particle-sphere" id="particle-sphere">
+            <canvas id="particle-canvas" width="320" height="320"></canvas>
+          </div>
+        </div>
+
+        <div class="stage-status">
+          <span class="status-line" id="status-line">Say &ldquo;Jarvis&rdquo; to wake me</span>
+          <p class="live-transcript" id="live-speech-text"></p>
+          <p class="mic-banner hidden" id="mic-banner"></p>
+        </div>
+
+        <!-- Mic = toggle listening. Stop = cancel everything, always available. -->
+        <div class="voice-controls">
+          <button id="wake-toggle" class="ctrl-btn wake active" title="Wake word detection">
+            <i data-lucide="ear"></i>
+            <span>Wake word: on</span>
+          </button>
+          <button id="mic-btn" class="ctrl-btn mic" title="Click to start listening — or say &quot;wake up Jarvis&quot; to stay listening">
+            <span class="mic-ring"></span>
+            <i data-lucide="mic"></i>
+          </button>
+          <button id="stop-btn" class="ctrl-btn stop" title="Stop listening and cancel any action">
+            <i data-lucide="square"></i>
+            <span>Stop</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ---------- RIGHT: CHAT PANEL ---------- -->
+      <section class="chat-panel" id="chat-panel">
+        <div class="panel-head">
+          <h3><i data-lucide="message-square"></i> Conversation</h3>
+          <div class="panel-head-actions">
+            <button id="clear-history-btn" class="icon-btn sm" title="Clear saved history">
+              <i data-lucide="trash-2"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Searchable persistent history -->
+        <div class="chat-search">
+          <i data-lucide="search"></i>
+          <input type="text" id="history-search" placeholder="Search history…" autocomplete="off">
+          <button id="clear-search-btn" class="clear-search hidden" title="Clear search">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div class="chat-messages" id="messages-list"></div>
+
+        <div class="chat-input-bar">
+          <input type="text" id="chat-input" placeholder="Ask me anything — or paste an image…" autocomplete="off">
+          <input type="file" id="image-upload-input" accept="image/*" hidden>
+          <div class="input-actions-inside">
+            <button id="screen-btn" class="inside-btn" title="What's on my screen?">
+              <i data-lucide="monitor"></i>
+            </button>
+            <button id="attach-file-btn" class="inside-btn" title="Explain an image — or just paste one">
+              <i data-lucide="image"></i>
+            </button>
+            <button id="mic-input-btn" class="inside-btn" title="Voice input">
+              <i data-lucide="mic"></i>
+            </button>
+            <button id="send-btn" class="inside-btn send" title="Send">
+              <i data-lucide="arrow-up"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- DRAG-AND-DROP OVERLAY FOR IMAGES                                   -->
+    <!-- ================================================================= -->
+    <div class="drop-overlay">
+      <div class="drop-inner">
+        <i data-lucide="image-plus"></i>
+        <p>Drop an image and I'll describe it</p>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- GENERIC CONFIRMATION MODAL (shutdown, restart, delete folder)      -->
+    <!-- ================================================================= -->
+    <div id="confirm-modal" class="modal-backdrop hidden">
+      <div class="modal-card warning-card">
+        <div class="modal-icon warning">
+          <i data-lucide="alert-triangle"></i>
+        </div>
+        <h3 id="confirm-title">Confirm action</h3>
+        <p id="confirm-message">Are you sure?</p>
+        <div class="modal-actions">
+          <button id="confirm-cancel-btn" class="btn secondary">Cancel</button>
+          <button id="confirm-accept-btn" class="btn danger">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- WHATSAPP RISK NOTICE                                               -->
+    <!-- ================================================================= -->
+    <div id="whatsapp-warning-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-icon info">
+          <i data-lucide="message-circle"></i>
+        </div>
+        <h3>WhatsApp</h3>
+        <p class="warning-text">
+          <i data-lucide="shield-alert"></i>
+          I can open WhatsApp, open a specific chat, or text someone for you (I always ask
+          before sending). I cannot place calls — there is no safe or reliable API for that.
+          Automated message sending carries some account detection risk, so consider using
+          a secondary number for it.
+        </p>
+        <div class="modal-actions">
+          <button id="close-wa-modal" class="btn primary">Understood</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- FLOATING ALWAYS-ON WIDGET                                          -->
+    <!-- Pinned to the right edge, visible over everything, in every state. -->
+    <!-- Click: focus JARVIS and open the always-on mic session.            -->
+    <!-- ================================================================= -->
+    <div id="jarvis-float" class="jarvis-float" title="JARVIS is ready — click to talk">
+      <div class="jarvis-float-ring"></div>
+      <i data-lucide="mic" class="jarvis-float-icon"></i>
+      <span class="jarvis-float-label">JARVIS</span>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
