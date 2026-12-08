@@ -33,7 +33,7 @@ optional dependency is missing — the assistant reports what's unavailable inst
 - **Real-time voice conversation** powered by [Retell AI](https://retellai.com)
 - **Multilingual support** — speak to it in your language
 
-### 🛠️ System Control
+###  System Control
 | Capability | What it can do |
 |------------|----------------|
 |  WhatsApp | Send messages (fully automated with `pywhatkit`, or pre-filled & safe by default) |
