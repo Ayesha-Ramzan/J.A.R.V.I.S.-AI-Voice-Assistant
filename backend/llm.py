@@ -16,6 +16,9 @@ LLM_PROVIDER = os.getenv("LLM_PROVIDER", "claude").lower().strip()
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest").strip()
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 # Legacy single-key setting from the original build; still honoured.
 LLM_API_KEY = os.getenv("LLM_API_KEY", "").strip()
 
@@ -126,6 +129,8 @@ def _get_anthropic_client():
 
 def active_provider() -> str:
     """Which provider will actually serve a request, given the configured keys."""
+    if _key_ok(GEMINI_API_KEY) and LLM_PROVIDER in ("gemini", "claude"):
+        return "gemini"
     if LLM_PROVIDER == "claude" and _key_ok(ANTHROPIC_API_KEY):
         return "claude"
     if LLM_PROVIDER == "groq" and _key_ok(GROQ_API_KEY):
@@ -214,6 +219,13 @@ def call_llm_api(prompt: str, context: List[Dict[str, str]]) -> str:
             return reply
         provider = "groq" if _key_ok(GROQ_API_KEY) else "openai"
 
+    if provider == "gemini":
+        reply = _call_openai_compatible(
+            prompt, context, base_url=GEMINI_URL, api_key=GEMINI_API_KEY, model=GEMINI_MODEL,
+        )
+        if reply:
+            return reply
+
     if provider == "groq":
         reply = _call_openai_compatible(
             prompt,
@@ -260,6 +272,16 @@ def stream_llm_api(prompt: str, context: List[Dict[str, str]]):
         if got_any:
             return
         provider = "groq" if _key_ok(GROQ_API_KEY) else "openai"
+
+    if provider == "gemini":
+        got_any = False
+        for chunk in _stream_openai_compatible(
+            prompt, context, base_url=GEMINI_URL, api_key=GEMINI_API_KEY, model=GEMINI_MODEL,
+        ):
+            got_any = True
+            yield chunk
+        if got_any:
+            return
 
     if provider == "groq":
         got_any = False
@@ -374,7 +396,7 @@ def _stream_openai_compatible(
             except Exception:
                 continue
             if content:
-                cleaned = _strip_thinking(content)
+                cleaned = _strip_markdown(_THINK_BLOCK.sub("", content))
                 if cleaned:
                     yield cleaned
     except Exception as e:
@@ -463,7 +485,7 @@ def generate_jarvis_fallback_response(prompt: str) -> str:
     else:
         return (
             "I do not have a language model connected right now, so I cannot answer that. "
-            "Add ANTHROPIC_API_KEY to backend/.env and I will be able to. "
+            "Add GEMINI_API_KEY to the server environment and I will be able to. "
             "System commands, reminders, and file tasks still work."
         )
 
@@ -623,6 +645,14 @@ def describe_image(encoded: str, media_type: str, prompt: str) -> Optional[str]:
 
     if provider == "claude":
         result = _vision_claude(encoded, media_type, prompt)
+        if result:
+            return result
+
+    if provider == "gemini":
+        result = _vision_openai_compatible(
+            encoded, media_type, prompt,
+            base_url=GEMINI_URL, api_key=GEMINI_API_KEY, model=GEMINI_MODEL,
+        )
         if result:
             return result
 

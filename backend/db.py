@@ -48,6 +48,8 @@ def save_message(user_id: str, role: str, message: str) -> Dict[str, Any]:
         "message": message,
         "timestamp": datetime.datetime.now(datetime.timezone.utc)
     }
+    if os.getenv("VERCEL"):
+        return doc  # public site: never mix one visitor's chat into another's
     if is_mongo_connected and conversations_col is not None:
         conversations_col.insert_one(doc)
     else:

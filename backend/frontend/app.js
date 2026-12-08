@@ -103,7 +103,7 @@ class JarvisAssistant {
     // reaching it from another machine on the network. Opening app.js
     // directly from disk has no usable origin, so that case falls back.
     const origin = window.location.origin;
-    const servedByBackend = origin.startsWith('http') && window.location.port !== '';
+    const servedByBackend = origin.startsWith('http');
 
     this.backendUrl = servedByBackend ? origin : 'http://localhost:8000';
     this.wsUrl = this.backendUrl.replace(/^http/, 'ws') + '/ws';

@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, Form, WebSocket, WebSocketDisconnect, HTTPException, Query, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse, JSONResponse
 from pydantic import BaseModel
 from typing import Optional, Dict, Any, List
 
@@ -46,6 +46,22 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# On a public host there is no user's machine to control, and every visitor
+# shares one server, so only conversation endpoints and the UI are exposed.
+IS_CLOUD = bool(os.getenv("VERCEL"))
+CLOUD_PATHS = {
+    "/", "/index.html", "/app.js", "/style.css", "/auth/status", "/capabilities",
+    "/chat", "/chat/stream", "/image", "/stop", "/weather",
+}
+
+
+@app.middleware("http")
+async def cloud_guard(request, call_next):
+    if IS_CLOUD and request.url.path not in CLOUD_PATHS:
+        return JSONResponse({"detail": "Only available when JARVIS runs on your own computer."}, status_code=403)
+    return await call_next(request)
+
 
 class ChatRequest(BaseModel):
     user_id: Optional[str] = "default_user"
@@ -203,7 +219,7 @@ async def chat_endpoint(
     payload: Dict[str, Any] = {}
 
     # Step 1: is this a machine command rather than conversation?
-    routed = command_router.route_command(user_msg)
+    routed = None if IS_CLOUD else command_router.route_command(user_msg)
 
     if routed:
         intent = routed["action"]
@@ -245,7 +261,7 @@ async def chat_endpoint(
                 action_flag = "owner_required"
 
     # Step 2: reminders keep their own natural-language time parsing
-    elif classify_intent(user_msg) == "reminder":
+    elif not IS_CLOUD and classify_intent(user_msg) == "reminder":
         intent = "reminder"
         details = parse_reminder_details(user_msg)
         save_reminder(user_id, details["message"], details["trigger_time"])
@@ -313,7 +329,7 @@ async def chat_stream_endpoint(
     save_message(user_id, "user", user_msg)
 
     async def event_stream():
-        routed = command_router.route_command(user_msg)
+        routed = None if IS_CLOUD else command_router.route_command(user_msg)
 
         if routed and not routed.get("owner_only"):
             if routed.get("confirm"):
@@ -357,7 +373,7 @@ async def chat_stream_endpoint(
             yield _sse("done", {"reply": reply})
             return
 
-        if classify_intent(user_msg) == "reminder":
+        if not IS_CLOUD and classify_intent(user_msg) == "reminder":
             details = parse_reminder_details(user_msg)
             save_reminder(user_id, details["message"], details["trigger_time"])
             trigger_str = details["trigger_time"].strftime("%I:%M %p")
@@ -748,7 +764,7 @@ async def online_endpoint():
 # ============================================================================
 # SERVE FRONTEND STATIC FILES AT ROOT
 # ============================================================================
-frontend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+frontend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "frontend"))
 if os.path.exists(frontend_path):
     app.mount("/", StaticFiles(directory=frontend_path, html=True), name="static")
 

@@ -131,10 +131,10 @@ J.A.R.V.I.S.-AI-Voice-Assistant/
 │   ├── whatsapp.py / mail / weather / media / files / …
 │   ├── db.py                 # MongoDB layer
 │   └── requirements.txt
-├── frontend/
-│   ├── index.html            # Futuristic HUD UI
-│   ├── app.js                # WebSocket client & interactions
-│   └── style.css
+│   └── frontend/
+│       ├── index.html            # Futuristic HUD UI
+│       ├── app.js            # WebSocket client & interactions
+│       └── style.css
 └── .gitignore
 ```
 
