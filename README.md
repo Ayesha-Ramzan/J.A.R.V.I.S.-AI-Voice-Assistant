@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🤖 J.A.R.V.I.S. — AI Voice Assistant
+#  J.A.R.V.I.S. — AI Voice Assistant
 
 **Just A Rather Very Intelligent System**
 
@@ -16,7 +16,7 @@ WhatsApp, mail, media, files, apps and more.
 
 ---
 
-## ✨ Overview
+##  Overview
 
 J.A.R.V.I.S. is a full-stack personal AI assistant that runs locally on your machine.
 Speak **"Hey Jarvis"** and it listens, thinks, and acts — controlling your system in
@@ -26,9 +26,9 @@ Unlike cloud-only assistants, J.A.R.V.I.S. keeps your data local: contacts, DND 
 and credentials stay on your machine, and every feature **degrades gracefully** when an
 optional dependency is missing — the assistant reports what's unavailable instead of crashing.
 
-## 🚀 Features
+##  Features
 
-### 🗣️ Voice
+###  Voice
 - **Wake-word detection** — "Hey Jarvis" activates it, locally or via the browser
 - **Real-time voice conversation** powered by [Retell AI](https://retellai.com)
 - **Multilingual support** — speak to it in your language
@@ -74,7 +74,7 @@ optional dependency is missing — the assistant reports what's unavailable inst
 - **Graceful degradation** — missing packages are reported, never fatal
 - **Config-driven** — one `.env` file controls providers, keys and owner settings
 
-## ⚡ Quick Start
+##  Quick Start
 
 ### 1. Clone & set up
 
@@ -116,7 +116,7 @@ uvicorn main:app --reload --port 8000
 
 Open **http://localhost:8000**, say **"Hey Jarvis"** — and you're talking to your own AI. 🎙️
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 J.A.R.V.I.S.-AI-Voice-Assistant/
@@ -138,14 +138,14 @@ J.A.R.V.I.S.-AI-Voice-Assistant/
 └── .gitignore
 ```
 
-## 🔐 Security Notes
+## Security Notes
 
 - `.env` is **git-ignored** — real credentials never leave your machine
 - `contacts.json` and runtime state are local-only
 - Owner access requires both a password hash and a voice passphrase
 - WhatsApp sends are pre-filled by default (you press Enter) unless automation is explicitly enabled
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repo
 2. Create your branch (`git checkout -b feature/amazing-feature`)
@@ -153,7 +153,7 @@ J.A.R.V.I.S.-AI-Voice-Assistant/
 4. Push (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## 📜 License
+## License
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
@@ -161,7 +161,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 <div align="center">
 
-**⭐ Star this repo if J.A.R.V.I.S. helps you!**
+** Star this repo if J.A.R.V.I.S. helps you!**
 
 *Built with ❤️ by [Ayesha Ramzan](https://github.com/Ayesha-Ramzan)*
 
