@@ -16,6 +16,10 @@ WhatsApp, mail, media, files, apps and more.
 
 ---
 
+## Preview
+
+![J.A.R.V.I.S. voice assistant interface on desktop and mobile](docs/images/project-preview.jpg)
+
 ##  Overview
 
 J.A.R.V.I.S. is a full-stack personal AI assistant that runs locally on your machine.
